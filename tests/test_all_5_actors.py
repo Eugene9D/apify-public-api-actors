@@ -103,27 +103,50 @@ def live_or_replay(key: str, host: str, live_fn, replay_fn):
 
 
 class FakeChargingManager:
-    def __init__(self, limits: dict | None):
+    """Mirrors apify 3.x ChargingManager: None means no limit, prices come from pay_per_event.json."""
+
+    def __init__(self, limits: dict | None, prices: dict | None = None, ppe: bool = True):
         self.limits = limits or {}
+        self.prices = dict(prices or {})
+        self.ppe = ppe
         self.counts: Counter = Counter()
+
+    def get_pricing_info(self):
+        return SimpleNamespace(is_pay_per_event=self.ppe, per_event_prices=dict(self.prices) if self.ppe else {})
 
     def calculate_max_event_charge_count_within_limit(self, event: str):
         lim = self.limits.get(event)
-        return float("inf") if lim is None else max(0, lim - self.counts[event])
+        return None if lim is None else max(0, lim - self.counts[event])
+
+
+def ppe_prices(mod) -> dict:
+    actor_dir = os.path.dirname(os.path.dirname(os.path.abspath(mod.__file__)))
+    ppe = json.load(open(os.path.join(actor_dir, ".actor", "pay_per_event.json")))
+    return {k: v["eventPriceUsd"] for k, v in ppe.items()}
 
 
 class FakeActor:
-    """Minimal in-memory stand-in for apify.Actor with Pay-Per-Event limit enforcement."""
+    """In-memory stand-in for apify.Actor with Pay-Per-Event limit enforcement and an ordered write log.
 
-    def __init__(self, inp: dict, limits: dict | None = None):
+    Fault knobs: ppe=False (unmonetized run), charge_error (Actor.charge raises), short_by (the
+    platform charges fewer units than requested), push_error (dataset write fails after the charge).
+    """
+
+    def __init__(self, inp: dict, limits: dict | None = None, prices: dict | None = None, ppe: bool = True,
+                 charge_error: Exception | None = None, short_by: int = 0, push_error: Exception | None = None):
         self.inp = inp
         self.dataset: list = []
         self.kv: dict = {}
         self.charges: Counter = Counter()
+        self.events: list = []  # ("charge", event, n) / ("push", n) / ("set", key) in call order
         self.failed = None
         self.status = None
-        self.mgr = FakeChargingManager(limits)
-        self.log = SimpleNamespace(warning=lambda *a, **k: None, info=lambda *a, **k: None)
+        self.raised = None
+        self.charge_error, self.short_by, self.push_error = charge_error, short_by, push_error
+        self.mgr = FakeChargingManager(limits, prices, ppe)
+        self.warnings: list = []
+        self.log = SimpleNamespace(warning=lambda m, *a, **k: self.warnings.append(m), info=lambda *a, **k: None,
+                                   error=lambda m, *a, **k: self.warnings.append(m))
 
     async def __aenter__(self):
         return self
@@ -135,17 +158,29 @@ class FakeActor:
         return copy.deepcopy(self.inp)
 
     async def push_data(self, data):
-        self.dataset.extend(data if isinstance(data, list) else [data])
+        items = data if isinstance(data, list) else [data]
+        if self.push_error:
+            raise self.push_error
+        self.dataset.extend(items)
+        self.events.append(("push", len(items)))
 
     async def set_value(self, key, value, content_type=None):
         self.kv[key] = value
+        self.events.append(("set", key))
 
     async def charge(self, event_name, count=1):
+        if not self.mgr.ppe:
+            return SimpleNamespace(event_charge_limit_reached=False, charged_count=0)
+        if self.charge_error:
+            raise self.charge_error
         allowed = self.mgr.calculate_max_event_charge_count_within_limit(event_name)
-        n = int(min(count, allowed))
+        n = count if allowed is None else min(count, allowed)
+        n = max(0, n - self.short_by)
         self.charges[event_name] += n
         self.mgr.counts[event_name] += n
-        return SimpleNamespace(event_charge_limit_reached=self.mgr.calculate_max_event_charge_count_within_limit(event_name) <= 0)
+        self.events.append(("charge", event_name, n))
+        left = self.mgr.calculate_max_event_charge_count_within_limit(event_name)
+        return SimpleNamespace(event_charge_limit_reached=left is not None and left <= 0, charged_count=n)
 
     async def fail(self, status_message=None):
         self.failed = status_message
@@ -157,10 +192,16 @@ class FakeActor:
         return self.mgr
 
 
-def run_apify(mod, inp: dict, monkeypatch, limits: dict | None = None) -> FakeActor:
-    actor = FakeActor(inp, limits)
+def run_apify(mod, inp: dict, monkeypatch, limits: dict | None = None, allow_raise: bool = False, **faults) -> FakeActor:
+    faults.setdefault("prices", ppe_prices(mod))
+    actor = FakeActor(inp, limits, **faults)
     monkeypatch.setitem(sys.modules, "apify", types.SimpleNamespace(Actor=actor))
-    asyncio.run(mod.apify_main())
+    try:
+        asyncio.run(mod.apify_main())
+    except Exception as e:  # noqa: BLE001  (surfaced to the test unless it opted in)
+        if not allow_raise:
+            raise
+        actor.raised = e
     return actor
 
 
@@ -1004,3 +1045,227 @@ def test_05_apify_runtime(monkeypatch):
     assert c.failed
     d = run_apify(HEAL, inp, monkeypatch, limits={"n8n_replay_pack": 0})
     assert len(d.dataset) == 8 and "N8N_CODE_NODE.js" not in d.kv and d.kv["SUMMARY"]["n8n_pack_skipped"]  # no free pack
+
+
+# ============================================================ PPE billing gate (all 5 actors)
+MODS = {"01-transcript-quote-to-edl": T, "02-ats-jobs-unified-feed": ATS, "03-sec-edgar-filing-diff": SEC,
+        "04-fda-nhtsa-recall-sentinel": FDA, "05-n8n-structured-output-healer": HEAL}
+MAIN_EVENT = {d: next(iter(ev)) for d, (_, ev) in ACTORS.items()}
+CHARGE_KEY = "CHARGE_RECEIPT"
+# Key-value records that carry paid content, mapped to the event that pays for them.
+BILLABLE_KV = {
+    "01-transcript-quote-to-edl": {"EDL.csv": "verified_transcript_export", "EDL.edl": "verified_transcript_export"},
+    "04-fda-nhtsa-recall-sentinel": {"ALERTS.md": "recall_safety_alert"},
+    "05-n8n-structured-output-healer": {"N8N_CODE_NODE.js": "n8n_replay_pack", "REPLAY_FIXTURES": "n8n_replay_pack"},
+}
+
+
+def _billing_case(actor_dir: str, monkeypatch):
+    if actor_dir.startswith("02"):
+        monkeypatch.setattr(ATS, "http_get_json", replay_fetcher(actor_dir))
+        return ATS, RF.ATS_INPUT
+    if actor_dir.startswith("03"):
+        monkeypatch.setattr(SEC, "make_fetcher", lambda *a, **k: replay_fetcher(actor_dir, SEC.NotFound))
+        return SEC, RF.SEC_INPUT
+    if actor_dir.startswith("04"):
+        monkeypatch.setattr(FDA, "http_get_json", replay_fetcher(actor_dir, FDA.NotFound))
+        return FDA, RF.FDA_INPUT
+    inp = json.load(open(os.path.join(ROOT, actor_dir, "fixtures", "sample_input.json")))
+    return MODS[actor_dir], inp
+
+
+def _billable_kv(actor_dir: str, a: FakeActor) -> set:
+    return set(BILLABLE_KV.get(actor_dir, {})) & set(a.kv)
+
+
+@pytest.mark.parametrize("actor_dir", sorted(ACTORS))
+def test_ppe_charge_confirmed_before_every_billable_write(actor_dir, monkeypatch):
+    mod, inp = _billing_case(actor_dir, monkeypatch)
+    a = run_apify(mod, inp, monkeypatch)
+    event, charged, delivered = MAIN_EVENT[actor_dir], Counter(), 0
+    for ev in a.events:
+        if ev[0] == "charge":
+            charged[ev[1]] += ev[2]
+        elif ev[0] == "push":
+            delivered += ev[1]
+            if actor_dir.startswith("01"):
+                assert charged[event] == 1, "transcript export pushed before its charge"
+            else:
+                assert delivered <= charged[event], f"{delivered} records pushed with only {charged[event]} charged"
+        elif ev[0] == "set" and ev[1] in BILLABLE_KV.get(actor_dir, {}):
+            assert charged[BILLABLE_KV[actor_dir][ev[1]]] >= 1, f"{ev[1]} written before its charge"
+    assert delivered > 0 and not a.failed and CHARGE_KEY not in a.kv
+    if not actor_dir.startswith("01"):
+        assert delivered == charged[event] == a.kv["SUMMARY"]["records_pushed"]
+        assert "delivery_stopped" not in a.kv["SUMMARY"]
+
+
+@pytest.mark.parametrize("actor_dir", sorted(ACTORS))
+def test_ppe_charge_error_is_not_swallowed_and_delivers_nothing(actor_dir, monkeypatch):
+    mod, inp = _billing_case(actor_dir, monkeypatch)
+    a = run_apify(mod, inp, monkeypatch, charge_error=ConnectionError("charge API down"))
+    assert a.failed and "charge API down" in a.failed
+    assert not a.dataset and not _billable_kv(actor_dir, a)
+    assert a.kv[CHARGE_KEY]["status"] == "charge_unconfirmed" and a.kv[CHARGE_KEY]["event"] == MAIN_EVENT[actor_dir]
+
+
+@pytest.mark.parametrize("actor_dir", sorted(ACTORS))
+def test_ppe_short_charge_delivers_only_paid_units_and_stops(actor_dir, monkeypatch):
+    mod, inp = _billing_case(actor_dir, monkeypatch)
+    a = run_apify(mod, inp, monkeypatch, short_by=1)
+    if actor_dir.startswith("01"):  # one-unit export charged 0 of 1: nothing handed over
+        assert a.failed and "max charge" in a.failed and not a.dataset and not _billable_kv(actor_dir, a)
+        return
+    event = MAIN_EVENT[actor_dir]
+    assert len(a.dataset) == a.charges[event] == a.kv["SUMMARY"]["records_pushed"]
+    assert a.kv["SUMMARY"]["delivery_stopped"] == "charge_limit_reached"
+    assert any("requested" in w and "charged" in w for w in a.warnings), "short charge must be logged"
+    assert [e for e in a.events if e[0] == "charge" and e[1] == event] == [("charge", event, len(a.dataset))]
+    if actor_dir.startswith("05"):  # pack charged 0 of 1: pack withheld, not given away
+        assert a.charges["n8n_replay_pack"] == 0 and not _billable_kv(actor_dir, a) and a.kv["SUMMARY"]["n8n_pack_skipped"]
+
+
+@pytest.mark.parametrize("actor_dir", sorted(ACTORS))
+def test_ppe_missing_price_fails_fast_before_delivery(actor_dir, monkeypatch):
+    mod, inp = _billing_case(actor_dir, monkeypatch)
+    a = run_apify(mod, inp, monkeypatch, prices={})
+    assert a.failed and "price" in a.failed and MAIN_EVENT[actor_dir] in a.failed
+    assert not a.dataset and not _billable_kv(actor_dir, a) and not a.charges
+
+
+@pytest.mark.parametrize("actor_dir", sorted(ACTORS))
+def test_non_ppe_run_delivers_everything_without_charging(actor_dir, monkeypatch):
+    mod, inp = _billing_case(actor_dir, monkeypatch)
+    paid = run_apify(mod, inp, monkeypatch)
+    mod, inp = _billing_case(actor_dir, monkeypatch)
+    free = run_apify(mod, inp, monkeypatch, ppe=False)
+    assert not free.failed and not free.charges and CHARGE_KEY not in free.kv
+    assert free.dataset == paid.dataset and _billable_kv(actor_dir, free) == _billable_kv(actor_dir, paid)
+
+
+@pytest.mark.parametrize("actor_dir", sorted(ACTORS))
+def test_ppe_publish_failure_after_charge_persists_redelivery_receipt(actor_dir, monkeypatch):
+    mod, inp = _billing_case(actor_dir, monkeypatch)
+    a = run_apify(mod, inp, monkeypatch, allow_raise=True, push_error=OSError("dataset write failed"))
+    assert isinstance(a.raised, OSError)
+    r = a.kv[CHARGE_KEY]
+    assert r["status"] == "paid_undelivered" and r["event"] == MAIN_EVENT[actor_dir]
+    assert r["count"] == a.charges[MAIN_EVENT[actor_dir]] > 0 and r["payload"]
+
+
+@pytest.mark.parametrize("actor_dir", sorted(d for d in ACTORS if not d.startswith("01")))
+def test_ppe_cap_reached_mid_batch_stops_delivery(actor_dir):
+    mod = MODS[actor_dir]
+    a = FakeActor({}, limits={"ev": 150}, prices={"ev": 0.01})
+    items = [{"i": i} for i in range(250)]
+    pushed, stopped = asyncio.run(mod._push_charged(a, items, "ev"))
+    assert (pushed, stopped) == (150, True) and a.dataset == items[:150]
+    assert [e for e in a.events if e[0] == "charge"] == [("charge", "ev", 100), ("charge", "ev", 50)]
+    b = FakeActor({}, limits=None, prices={"ev": 0.01})
+    assert asyncio.run(mod._push_charged(b, items, "ev")) == (250, False) and b.charges["ev"] == 250
+
+
+def test_04_digest_only_covers_paid_alerts(monkeypatch):
+    monkeypatch.setattr(FDA, "http_get_json", replay_fetcher("04-fda-nhtsa-recall-sentinel", FDA.NotFound))
+    a = run_apify(FDA, RF.FDA_INPUT, monkeypatch, limits={"recall_safety_alert": 3})
+    md = a.kv["ALERTS.md"]
+    assert len(a.dataset) == 3 and "Alerts: 3 |" in md
+    assert all(r["markdown"] in md for r in a.dataset)
+    unpaid = run_apify(FDA, RF.FDA_INPUT, monkeypatch).dataset[3:]
+    assert unpaid and not any(r["alert_id"] in md for r in unpaid), "unpaid alert leaked into ALERTS.md"
+
+
+@pytest.mark.parametrize("actor_dir", sorted(ACTORS))
+@pytest.mark.parametrize("bad", [SimpleNamespace(), SimpleNamespace(charged_count=True), SimpleNamespace(charged_count=5),
+                                 SimpleNamespace(charged_count=-1), SimpleNamespace(charged_count="1")])
+def test_charge_before_push_rejects_unconfirmed_results(actor_dir, bad):
+    mod = MODS[actor_dir]
+    a = FakeActor({}, prices={"ev": 0.5})
+
+    async def charge(event_name, count=1):
+        return bad
+    a.charge = charge
+    with pytest.raises(mod.ChargeError):
+        asyncio.run(mod.charge_before_push(a, "ev", 1))
+    assert a.kv[CHARGE_KEY]["status"] == "charge_unconfirmed"
+    assert asyncio.run(mod.charge_before_push(FakeActor({}, prices={"ev": 0.5}), "ev", 0)) == 0
+
+
+def _gate_block(src: str) -> str:
+    start = src.index("# ------------------------------------------------------------- PPE billing gate")
+    end = src.index("        raise\n", src.index("async def deliver_paid")) + len("        raise\n")
+    return src[start:end]
+
+
+def test_billing_gate_identical_and_no_swallowed_charges():
+    srcs = {d: open(os.path.join(ROOT, d, "src", "main.py"), encoding="utf-8").read() for d in ACTORS}
+    gates = {d: _gate_block(s) for d, s in srcs.items()}
+    assert len(set(gates.values())) == 1, "charge_before_push drifted between actors"
+    for d, s in srcs.items():
+        assert "charge skipped" not in s, f"{d} still swallows charge errors"
+        assert s.count("Actor.charge(") == 1 and "Actor.charge(" in gates[d], f"{d} charges outside the gate"
+        rest = s.replace(gates[d], "")
+        assert "calculate_max_event_charge_count_within_limit" not in rest, f"{d} has a manual cap check outside the gate"
+        assert rest.count("charge_before_push(") >= 1
+
+
+VALIDATOR = os.path.join(ROOT, "scripts", "validate_ppe.py")
+
+
+def _fleet_copy(tmp_path) -> str:
+    dst = str(tmp_path / "fleet")
+    shutil.copytree(ROOT, dst, ignore=shutil.ignore_patterns("__pycache__", ".pytest_cache", "storage", "tests"))
+    return dst
+
+
+def test_validate_ppe_passes_on_fleet():
+    r = subprocess.run([sys.executable, VALIDATOR, "--root", ROOT], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    assert "6 events" in r.stdout and all(ev in r.stdout for _, evs in ACTORS.values() for ev in evs)
+
+
+def _set_ppe(root, actor, mutate):
+    path = os.path.join(root, actor, ".actor", "pay_per_event.json")
+    data = json.load(open(path))
+    data = mutate(data)
+    with open(path, "w") as fh:
+        fh.write(data if isinstance(data, str) else json.dumps(data))
+
+
+@pytest.mark.parametrize("actor,mutate,needle", [
+    ("05-n8n-structured-output-healer", lambda d: {k: v for k, v in d.items() if k != "n8n_replay_pack"}, "missing PPE events"),
+    ("02-ats-jobs-unified-feed", lambda d: {**d, "extra_event": d["normalized_job_record"]}, "unexpected PPE events"),
+    ("03-sec-edgar-filing-diff", lambda d: {"issuer_filing_diff": {**d["issuer_filing_diff"], "eventPriceUsd": 0}}, "eventPriceUsd"),
+    ("04-fda-nhtsa-recall-sentinel", lambda d: {"recall_safety_alert": {**d["recall_safety_alert"], "eventPriceUsd": "0.002"}}, "eventPriceUsd"),
+    ("01-transcript-quote-to-edl", lambda d: {"verified_transcript_export": {**d["verified_transcript_export"], "eventTitle": ""}}, "eventTitle"),
+    ("01-transcript-quote-to-edl", lambda d: "{not json", "not valid JSON"),
+])
+def test_validate_ppe_fails_on_broken_config(tmp_path, actor, mutate, needle):
+    root = _fleet_copy(tmp_path)
+    _set_ppe(root, actor, mutate)
+    r = subprocess.run([sys.executable, VALIDATOR, "--root", root], capture_output=True, text=True)
+    assert r.returncode == 1 and needle in r.stderr and actor in r.stderr
+
+
+def test_validate_ppe_fails_on_missing_file_and_ungated_main(tmp_path):
+    root = _fleet_copy(tmp_path)
+    os.remove(os.path.join(root, "02-ats-jobs-unified-feed", ".actor", "pay_per_event.json"))
+    p = os.path.join(root, "03-sec-edgar-filing-diff", "src", "main.py")
+    src = open(p).read()
+    open(p, "w").write(src.replace("charge_before_push(", "charge_later("))
+    r = subprocess.run([sys.executable, VALIDATOR, "--root", root], capture_output=True, text=True)
+    assert r.returncode == 1 and "missing .actor/pay_per_event.json" in r.stderr and "charge_before_push" in r.stderr
+
+
+def test_publish_script_runs_ppe_gate_before_tests_and_push(tmp_path):
+    sh = open(os.path.join(ROOT, "publish_all_apify.sh")).read()
+    gate = sh.index("validate_ppe.py")
+    assert gate < sh.index('"$PYTEST" -q') and gate < sh.index('&& apify push') and gate < sh.index("apify info >")
+    root = _fleet_copy(tmp_path)
+    env = {**os.environ, "DRY_RUN": "1", "SKIP_TESTS": "1", "APIFY_USERNAME": "tester"}
+    ok = subprocess.run(["bash", os.path.join(root, "publish_all_apify.sh")], capture_output=True, text=True, env=env)
+    assert ok.returncode == 0 and "PPE validation passed" in ok.stdout, ok.stderr
+    _set_ppe(root, "05-n8n-structured-output-healer", lambda d: {"structured_output_heal": d["structured_output_heal"]})
+    bad = subprocess.run(["bash", os.path.join(root, "publish_all_apify.sh"), "01-transcript-quote-to-edl"],
+                         capture_output=True, text=True, env=env)
+    assert bad.returncode != 0 and "PPE validation failed" in bad.stderr and "DRY_RUN: would run" not in bad.stdout

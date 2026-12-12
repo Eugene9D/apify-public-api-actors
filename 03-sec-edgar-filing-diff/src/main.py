@@ -385,6 +385,85 @@ def run(inp: dict, fetch: Callable[[str], Any] | None = None) -> dict:
     return {"records": records, "summary": summary}
 
 
+# ------------------------------------------------------------- PPE billing gate
+# Shared verbatim by all fleet Actors (each Actor is its own build context). A charge and a write are
+# separate operations, so the charge always comes first and failures leave a receipt for redelivery.
+CHARGE_RECEIPT_KEY = "CHARGE_RECEIPT"
+
+
+class ChargeError(RuntimeError):
+    """A billable unit could not be confirmed as charged, so it must not be delivered."""
+
+
+async def _save_receipt(Actor, receipt: dict) -> None:
+    try:
+        await Actor.set_value(CHARGE_RECEIPT_KEY, receipt)
+    except Exception as e:  # the caller re-raises the original failure either way
+        Actor.log.error(f"could not persist charge receipt {receipt.get('status')} for {receipt.get('event')}: {e}")
+
+
+async def charge_before_push(Actor, event: str, count: int) -> int:
+    """Charge `count` billable units of `event` BEFORE they are delivered.
+
+    Returns how many units are paid for. Deliver exactly that many, and stop delivering billable
+    items as soon as the return value is below `count` (max-charge cap reached or short charge).
+    Runs outside Pay-Per-Event (CLI, local `apify run`, unmonetized runs) bill nothing and return
+    `count`. Raises ChargeError when a PPE run has no positive price for `event` or the charge
+    cannot be confirmed; nothing may be delivered for that unit.
+    """
+    if count <= 0:
+        return 0
+    mgr = Actor.get_charging_manager()
+    info = mgr.get_pricing_info()
+    if not info.is_pay_per_event:
+        return count
+    price = info.per_event_prices.get(event)
+    if price is None or price <= 0:
+        raise ChargeError(f"Pay-Per-Event price for '{event}' is missing; refusing to deliver unbilled results")
+    allowed = mgr.calculate_max_event_charge_count_within_limit(event)
+    want = count if allowed is None or allowed == float("inf") else min(count, max(0, int(allowed)))
+    if want <= 0:
+        return 0
+    try:
+        res = await Actor.charge(event_name=event, count=want)
+    except Exception as e:
+        await _save_receipt(Actor, {"status": "charge_unconfirmed", "event": event, "count": want,
+                                    "error": f"{type(e).__name__}: {e}"[:300]})
+        raise ChargeError(f"Charge for {want} x '{event}' failed: {e}") from e
+    charged = getattr(res, "charged_count", None)
+    if isinstance(charged, bool) or not isinstance(charged, int) or not 0 <= charged <= want:
+        await _save_receipt(Actor, {"status": "charge_unconfirmed", "event": event, "count": want, "charged_count": repr(charged)})
+        raise ChargeError(f"Charge for {want} x '{event}' returned unconfirmed charged_count={charged!r}")
+    if charged < want:
+        Actor.log.warning(f"'{event}': requested {want}, charged {charged}; delivering only the {charged} paid units")
+    return charged
+
+
+async def deliver_paid(Actor, event: str, units: int, write, payload) -> None:
+    """Run `write()` for units already charged; persist a redelivery receipt if publication fails."""
+    try:
+        await write()
+    except Exception as e:
+        await _save_receipt(Actor, {"status": "paid_undelivered", "event": event, "count": units,
+                                    "error": f"{type(e).__name__}: {e}"[:300], "payload": payload})
+        raise
+
+
+async def _push_charged(Actor, items: list[dict], event: str, batch: int = 100) -> tuple[int, bool]:
+    """Charge each batch, then push exactly the paid items. Returns (pushed, stopped_at_charge_limit)."""
+    pushed = 0
+    for i in range(0, len(items), batch):
+        chunk = items[i : i + batch]
+        paid = await charge_before_push(Actor, event, len(chunk))
+        if paid:
+            part = chunk[:paid]
+            await deliver_paid(Actor, event, paid, lambda part=part: Actor.push_data(part), part)
+            pushed += paid
+        if paid < len(chunk):
+            return pushed, True
+    return pushed, False
+
+
 # ----------------------------------------------------------------------------- apify
 async def apify_main() -> None:
     from apify import Actor
@@ -396,21 +475,14 @@ async def apify_main() -> None:
         except ValueError as e:
             await Actor.fail(status_message=f"Invalid input: {e}")
             return
-        pushed = 0
-        for rec in result["records"]:
-            try:  # never deliver an issuer diff the user's max-charge limit cannot pay for
-                allowed = Actor.get_charging_manager().calculate_max_event_charge_count_within_limit(PPE_EVENT)
-                if allowed is not None and allowed != float("inf") and allowed < 1:
-                    break
-            except Exception:
-                pass
-            await Actor.push_data(rec)
-            pushed += 1
-            try:
-                await Actor.charge(event_name=PPE_EVENT, count=1)
-            except Exception as e:
-                Actor.log.warning(f"charge skipped: {e}")
+        try:  # never deliver an issuer diff before its charge is confirmed
+            pushed, stopped = await _push_charged(Actor, result["records"], PPE_EVENT)
+        except ChargeError as e:
+            await Actor.fail(status_message=str(e))
+            return
         result["summary"]["records_pushed"] = pushed
+        if stopped:
+            result["summary"]["delivery_stopped"] = "charge_limit_reached"
         await Actor.set_value("SUMMARY", result["summary"])
         await Actor.set_status_message(f"{pushed} issuer diffs; {result['summary']['issuers_with_restatements']} with restatements")
 

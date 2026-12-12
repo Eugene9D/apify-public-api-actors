@@ -32,6 +32,11 @@ for a in "${ACTORS[@]}"; do
   [ -f "$a/.actor/actor.json" ] || die "unknown actor dir: $a"
 done
 
+# ---- 0. PPE config gate (fail fast, before tests, auth or any push) --------------------
+# Validates all 6 Pay-Per-Event definitions across the whole fleet, even for a subset push.
+log "Validating Pay-Per-Event definitions"
+python3 "$FLEET_DIR/scripts/validate_ppe.py" --root "$FLEET_DIR" || die "PPE validation failed; fix .actor/pay_per_event.json before deploying"
+
 # ---- 1. test gate --------------------------------------------------------------------
 if [ "${SKIP_TESTS:-0}" != "1" ]; then
   log "Running test suite (gate)"
@@ -81,6 +86,8 @@ done
 
 # ---- 4. monetization checklist ---------------------------------------------------------
 log "Pay-Per-Event pricing to set in Apify Console > Actor > Publication > Monetization"
+echo "  This script does not configure live monetization. Until these prices are live in the Console the"
+echo "  Actors run unmonetized: charge_before_push bills nothing then, so verify pricing before announcing."
 for a in "${ACTORS[@]}"; do
   python3 - "$a" <<'PY'
 import json, sys
