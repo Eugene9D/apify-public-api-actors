@@ -1,0 +1,59 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "type": "object",
+    "properties": {
+      "quote_id": {"type": "string"},
+      "quote_text": {"type": "string"},
+      "verdict": {"type": "string", "enum": ["VERIFIED_EXACT", "ABSTAIN_UNVERIFIED", "ABSTAIN_AMBIGUOUS"]},
+      "reason": {"type": "string"},
+      "start_tc": {"type": ["string", "null"]},
+      "end_tc": {"type": ["string", "null"]},
+      "start_seconds": {"type": ["number", "null"]},
+      "end_seconds": {"type": ["number", "null"]},
+      "duration_seconds": {"type": ["number", "null"]},
+      "timing_source": {"type": "string"},
+      "segment_coverage": {"type": "string"},
+      "segment_ids": {"type": "array"},
+      "matched_source_text": {"type": "string"},
+      "fragments": {"type": "array"},
+      "closest_source_text": {"type": ["string", "null"]},
+      "closest_overlap_ratio": {"type": ["number", "null"]}
+    }
+  },
+  "views": {
+    "overview": {
+      "title": "Quote verdicts",
+      "transformation": {
+        "fields": ["quote_id", "verdict", "reason", "start_tc", "end_tc", "duration_seconds", "timing_source", "quote_text", "matched_source_text"]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "quote_id": {"label": "Quote", "format": "text"},
+          "verdict": {"label": "Verdict", "format": "text"},
+          "reason": {"label": "Reason", "format": "text"},
+          "start_tc": {"label": "Start TC", "format": "text"},
+          "end_tc": {"label": "End TC", "format": "text"},
+          "duration_seconds": {"label": "Seconds", "format": "number"},
+          "timing_source": {"label": "Timing source", "format": "text"},
+          "quote_text": {"label": "Proposed quote", "format": "text"},
+          "matched_source_text": {"label": "Source text", "format": "text"}
+        }
+      }
+    },
+    "abstained": {
+      "title": "Abstained quotes (diagnostics)",
+      "transformation": {
+        "fields": ["quote_id", "verdict", "reason", "closest_overlap_ratio", "quote_text", "closest_source_text", "fragments"]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "closest_overlap_ratio": {"label": "Overlap", "format": "number"},
+          "fragments": {"label": "Real fragments found", "format": "array"}
+        }
+      }
+    }
+  }
+}

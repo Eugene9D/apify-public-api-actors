@@ -1,0 +1,19 @@
+{
+  "actorSpecification": 1,
+  "name": "transcript-quote-to-edl",
+  "title": "Transcript Quote Verifier to EDL (Premiere, CapCut, Descript)",
+  "description": "Verify LLM-proposed quotes against a timestamped transcript (SRT, VTT or JSON segments). Exact continuous spans get source-true timecodes and a CMX3600 + CSV edit decision list. Paraphrased, spliced or hallucinated quotes are flagged ABSTAIN_UNVERIFIED and never get invented offsets.",
+  "version": "1.0",
+  "buildTag": "latest",
+  "meta": {
+    "templateId": "python-empty"
+  },
+  "input": "./input_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
+  "dockerfile": "../Dockerfile",
+  "readme": "../README.md",
+  "minMemoryMbytes": 256,
+  "maxMemoryMbytes": 2048
+}

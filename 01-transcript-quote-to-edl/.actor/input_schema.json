@@ -1,0 +1,75 @@
+{
+  "title": "Transcript Quote Verifier input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "transcript_text": {
+      "title": "Transcript (SRT or WebVTT)",
+      "type": "string",
+      "description": "Paste an SRT or WebVTT transcript. Use either this field or `segments`.",
+      "editor": "textarea",
+      "prefill": "1\n00:00:01,000 --> 00:00:04,500\nWelcome back to the show. Today we are talking about pricing.\n\n2\n00:00:04,500 --> 00:00:09,200\nUm, the biggest mistake founders make is charging too little for too long.\n"
+    },
+    "segments": {
+      "title": "Transcript segments (JSON)",
+      "type": "array",
+      "description": "Alternative to SRT/VTT: [{\"start\": 1.0, \"end\": 4.5, \"text\": \"...\", \"speaker\": \"A\", \"words\": [{\"word\": \"Welcome\", \"start\": 1.0, \"end\": 1.3}]}]. Times in seconds or HH:MM:SS,mmm. Word timestamps (Whisper, Deepgram, AssemblyAI) give word-exact cuts.",
+      "editor": "json"
+    },
+    "quotes": {
+      "title": "Quotes to verify",
+      "type": "array",
+      "description": "LLM-proposed quotes: strings, or objects {\"id\": \"hook\", \"text\": \"...\", \"near_seconds\": 120} where near_seconds optionally disambiguates repeated phrases.",
+      "editor": "json",
+      "prefill": [
+        {"id": "hook", "text": "The biggest mistake founders make is charging too little for too long."}
+      ]
+    },
+    "min_words": {
+      "title": "Minimum words per quote",
+      "type": "integer",
+      "description": "Quotes shorter than this abstain with TOO_SHORT (short phrases match too easily).",
+      "default": 3,
+      "minimum": 1,
+      "editor": "number"
+    },
+    "ambiguous_policy": {
+      "title": "Repeated phrase policy",
+      "type": "string",
+      "description": "When a quote occurs more than once: abstain (ABSTAIN_AMBIGUOUS, default) or take the first occurrence.",
+      "editor": "select",
+      "enum": ["abstain", "first"],
+      "enumTitles": ["Abstain (safe)", "Use first occurrence"],
+      "default": "abstain"
+    },
+    "ignore_fillers": {
+      "title": "Ignore filler words",
+      "type": "boolean",
+      "description": "Ignore um / uh / erm / hmm on both sides so cleaned-up LLM quotes still match verbatim speech.",
+      "default": true
+    },
+    "fps": {
+      "title": "Timeline frame rate (EDL)",
+      "type": "integer",
+      "description": "Frame rate for the CMX3600 EDL (non-drop-frame). Source in points round down and out points round up so no word is clipped.",
+      "default": 30,
+      "minimum": 1,
+      "maximum": 120,
+      "editor": "number"
+    },
+    "source_clip_name": {
+      "title": "Source clip name",
+      "type": "string",
+      "description": "Clip / file name written into the EDL FROM CLIP NAME lines.",
+      "default": "SOURCE",
+      "editor": "textfield"
+    },
+    "edl_title": {
+      "title": "EDL title",
+      "type": "string",
+      "default": "Verified Quotes",
+      "editor": "textfield"
+    }
+  },
+  "required": ["quotes"]
+}

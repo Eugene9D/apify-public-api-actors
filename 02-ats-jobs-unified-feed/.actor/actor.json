@@ -1,0 +1,19 @@
+{
+  "actorSpecification": 1,
+  "name": "ats-jobs-unified-feed",
+  "title": "ATS Jobs Unified Feed: Greenhouse, Lever, Ashby, Workable API",
+  "description": "Normalize job postings from the official public Greenhouse, Lever, Ashby and Workable job-board JSON APIs into one deduplicated, agent-ready feed with salary min/max in USD, currency, pay interval and remote / hybrid / onsite workplace type. No HTML scraping, no logins.",
+  "version": "1.0",
+  "buildTag": "latest",
+  "meta": {
+    "templateId": "python-empty"
+  },
+  "input": "./input_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
+  "dockerfile": "../Dockerfile",
+  "readme": "../README.md",
+  "minMemoryMbytes": 256,
+  "maxMemoryMbytes": 2048
+}

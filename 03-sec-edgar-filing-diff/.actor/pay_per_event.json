@@ -1,0 +1,7 @@
+{
+  "issuer_filing_diff": {
+    "eventTitle": "Issuer filing diff",
+    "eventDescription": "One issuer processed: headline metric deltas, restated prior-period values and 8-K / amendment signals. Unknown tickers and issuers without XBRL facts are not charged.",
+    "eventPriceUsd": 0.05
+  }
+}

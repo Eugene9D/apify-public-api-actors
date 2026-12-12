@@ -1,0 +1,68 @@
+{
+  "title": "SEC EDGAR Filing Diff input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "issuers": {
+      "title": "Issuers (CIK or ticker)",
+      "type": "array",
+      "description": "CIKs (320193, CIK0000320193) or tickers (AAPL, MSFT). One billable event per issuer successfully processed.",
+      "editor": "stringList",
+      "prefill": ["AAPL", "CIK0000789019"]
+    },
+    "lookback_years": {
+      "title": "Restatement lookback (years)",
+      "type": "integer",
+      "description": "Only periods ending within this many years are scanned for restated values.",
+      "default": 3,
+      "minimum": 1,
+      "maximum": 15,
+      "editor": "number"
+    },
+    "restatement_tolerance_pct": {
+      "title": "Minor revision tolerance (%)",
+      "type": "string",
+      "description": "Revisions smaller than this percentage (rounding / scale precision changes) are counted as minor and not listed. Decimal string, default 1.0.",
+      "default": "1.0",
+      "editor": "textfield"
+    },
+    "scan_all_concepts": {
+      "title": "Scan all XBRL concepts for restatements",
+      "type": "boolean",
+      "description": "On: every us-gaap / dei concept is scanned (tracked metrics are listed first). Off: only the tracked headline metrics.",
+      "default": true
+    },
+    "max_restatements": {
+      "title": "Max restatements listed per issuer",
+      "type": "integer",
+      "default": 50,
+      "minimum": 1,
+      "editor": "number"
+    },
+    "include_filings": {
+      "title": "Include 8-K and amendment signals",
+      "type": "boolean",
+      "default": true
+    },
+    "recent_filings_days": {
+      "title": "Filing signal window (days)",
+      "type": "integer",
+      "default": 365,
+      "minimum": 1,
+      "editor": "number"
+    },
+    "as_of_date": {
+      "title": "As-of date (YYYY-MM-DD)",
+      "type": "string",
+      "description": "Anchor date for lookback windows. Defaults to today (UTC). Set it for reproducible backtests.",
+      "editor": "textfield"
+    },
+    "user_agent": {
+      "title": "SEC User-Agent",
+      "type": "string",
+      "description": "SEC fair-access policy requires a descriptive User-Agent with a contact email. Defaults to the Actor maintainer's.",
+      "editor": "textfield"
+    }
+  },
+  "required": ["issuers"]
+}

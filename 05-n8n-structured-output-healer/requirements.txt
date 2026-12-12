@@ -1,0 +1,2 @@
+# Engine is stdlib-only; the Apify SDK is needed only on the platform (Actor.charge for Pay-Per-Event).
+apify>=2.7.0,<4.0.0

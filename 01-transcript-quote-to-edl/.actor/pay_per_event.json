@@ -1,0 +1,7 @@
+{
+  "verified_transcript_export": {
+    "eventTitle": "Verified transcript export",
+    "eventDescription": "One verified quote set exported as JSON + CMX3600 EDL + CSV for one transcript. Charged once per run, and only when at least one quote is VERIFIED_EXACT. Runs where every quote abstains are free.",
+    "eventPriceUsd": 0.5
+  }
+}

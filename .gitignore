@@ -1,0 +1,6 @@
+.venv/
+storage/
+apify_storage/
+__pycache__/
+*.pyc
+.pytest_cache/

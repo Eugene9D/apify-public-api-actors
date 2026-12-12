@@ -1,0 +1,38 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "type": "object",
+    "properties": {
+      "output_id": {"type": "string"},
+      "status": {"type": "string", "enum": ["VALID_AS_IS", "REPAIRED_VALID", "REJECT_SCHEMA_VIOLATION", "REJECT_UNPARSEABLE"]},
+      "healed_json": {},
+      "healed_json_text": {"type": ["string", "null"]},
+      "repairs": {"type": "array"},
+      "errors": {"type": "array"},
+      "missing_required": {"type": "array"},
+      "rejected_candidate_unvalidated": {},
+      "input_sha256": {"type": "string"},
+      "input_preview": {"type": "string"}
+    }
+  },
+  "views": {
+    "overview": {
+      "title": "Heal results",
+      "transformation": {
+        "fields": ["output_id", "status", "repairs", "missing_required", "errors", "healed_json_text", "input_preview"]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "output_id": {"label": "Output", "format": "text"},
+          "status": {"label": "Status", "format": "text"},
+          "repairs": {"label": "Repairs applied", "format": "array"},
+          "missing_required": {"label": "Missing required", "format": "array"},
+          "errors": {"label": "Errors", "format": "array"},
+          "healed_json_text": {"label": "Healed JSON", "format": "text"},
+          "input_preview": {"label": "Input preview", "format": "text"}
+        }
+      }
+    }
+  }
+}

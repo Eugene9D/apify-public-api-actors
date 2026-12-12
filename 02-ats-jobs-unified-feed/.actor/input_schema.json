@@ -1,0 +1,89 @@
+{
+  "title": "ATS Jobs Unified Feed input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "sources": {
+      "title": "Job boards",
+      "type": "array",
+      "description": "Company job boards as `ats:slug` (greenhouse:stripe, lever:palantir, ashby:openai, workable:huggingface) or board URLs (https://boards.greenhouse.io/stripe, https://jobs.lever.co/palantir, https://jobs.ashbyhq.com/openai, https://apply.workable.com/huggingface).",
+      "editor": "stringList",
+      "prefill": ["greenhouse:stripe", "ashby:openai", "lever:palantir"]
+    },
+    "title_keywords": {
+      "title": "Title must contain any of",
+      "type": "array",
+      "description": "Case-insensitive keywords; keep a job if its title contains any of them. Empty keeps all.",
+      "editor": "stringList"
+    },
+    "exclude_title_keywords": {
+      "title": "Exclude titles containing",
+      "type": "array",
+      "editor": "stringList"
+    },
+    "workplace_types": {
+      "title": "Workplace types",
+      "type": "array",
+      "description": "Keep only these: remote, hybrid, onsite, unknown. Empty keeps all.",
+      "editor": "stringList"
+    },
+    "location_keywords": {
+      "title": "Location contains any of",
+      "type": "array",
+      "editor": "stringList"
+    },
+    "require_salary": {
+      "title": "Only jobs with a disclosed salary",
+      "type": "boolean",
+      "default": false
+    },
+    "min_salary_usd": {
+      "title": "Minimum salary (USD, annualized)",
+      "type": "integer",
+      "description": "Keep jobs whose annualized max salary in USD is at least this value.",
+      "minimum": 0,
+      "editor": "number"
+    },
+    "posted_within_days": {
+      "title": "Posted within N days",
+      "type": "integer",
+      "minimum": 1,
+      "editor": "number"
+    },
+    "max_jobs_per_board": {
+      "title": "Max jobs per board",
+      "type": "integer",
+      "description": "0 means no limit. Each emitted record is one billable event.",
+      "default": 0,
+      "minimum": 0,
+      "editor": "number"
+    },
+    "dedupe_scope": {
+      "title": "Deduplicate by",
+      "type": "string",
+      "editor": "select",
+      "enum": ["title_location", "title", "none"],
+      "enumTitles": ["Company + title + location", "Company + title (merge locations)", "No dedupe"],
+      "default": "title_location"
+    },
+    "include_description": {
+      "title": "Include plain-text description",
+      "type": "boolean",
+      "default": false
+    },
+    "description_max_chars": {
+      "title": "Description max characters",
+      "type": "integer",
+      "default": 4000,
+      "minimum": 100,
+      "editor": "number"
+    },
+    "fx_rates_to_usd": {
+      "title": "FX override (USD per unit)",
+      "type": "object",
+      "description": "Override the indicative static FX table, e.g. {\"EUR\": 1.09, \"GBP\": 1.28}.",
+      "editor": "json"
+    }
+  },
+  "required": ["sources"]
+}

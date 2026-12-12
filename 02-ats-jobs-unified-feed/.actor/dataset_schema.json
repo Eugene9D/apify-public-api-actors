@@ -1,0 +1,57 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "type": "object",
+    "properties": {
+      "record_id": {"type": "string"},
+      "ats": {"type": "string", "enum": ["greenhouse", "lever", "ashby", "workable"]},
+      "board_slug": {"type": "string"},
+      "company": {"type": "string"},
+      "job_id": {"type": "string"},
+      "title": {"type": "string"},
+      "department": {"type": ["string", "null"]},
+      "location": {"type": "string"},
+      "locations": {"type": "array"},
+      "country": {"type": ["string", "null"]},
+      "workplace_type": {"type": "string", "enum": ["remote", "hybrid", "onsite", "unknown"]},
+      "workplace_type_source": {"type": "string"},
+      "employment_type": {"type": ["string", "null"]},
+      "currency": {"type": ["string", "null"]},
+      "salary_interval": {"type": ["string", "null"]},
+      "salary_min_native": {"type": ["number", "null"]},
+      "salary_max_native": {"type": ["number", "null"]},
+      "min_salary_usd": {"type": ["integer", "null"]},
+      "max_salary_usd": {"type": ["integer", "null"]},
+      "salary_source": {"type": ["string", "null"]},
+      "posted_at": {"type": ["string", "null"]},
+      "job_url": {"type": ["string", "null"]},
+      "apply_url": {"type": ["string", "null"]},
+      "duplicate_job_ids": {"type": "array"},
+      "fetched_at": {"type": "string"}
+    }
+  },
+  "views": {
+    "overview": {
+      "title": "Normalized jobs",
+      "transformation": {
+        "fields": ["company", "title", "location", "workplace_type", "min_salary_usd", "max_salary_usd", "currency", "salary_interval", "ats", "posted_at", "job_url"]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "company": {"label": "Company", "format": "text"},
+          "title": {"label": "Title", "format": "text"},
+          "location": {"label": "Location", "format": "text"},
+          "workplace_type": {"label": "Workplace", "format": "text"},
+          "min_salary_usd": {"label": "Min USD/yr", "format": "number"},
+          "max_salary_usd": {"label": "Max USD/yr", "format": "number"},
+          "currency": {"label": "Currency", "format": "text"},
+          "salary_interval": {"label": "Interval", "format": "text"},
+          "ats": {"label": "ATS", "format": "text"},
+          "posted_at": {"label": "Posted", "format": "date"},
+          "job_url": {"label": "URL", "format": "link"}
+        }
+      }
+    }
+  }
+}

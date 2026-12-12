@@ -1,0 +1,7 @@
+{
+  "normalized_job_record": {
+    "eventTitle": "Normalized job record",
+    "eventDescription": "One deduplicated, normalized job posting pushed to the dataset ($1.50 per 1,000). Filtered-out jobs, duplicates and failed boards are never charged.",
+    "eventPriceUsd": 0.0015
+  }
+}

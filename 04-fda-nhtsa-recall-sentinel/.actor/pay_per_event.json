@@ -1,0 +1,7 @@
+{
+  "recall_safety_alert": {
+    "eventTitle": "Recall safety alert",
+    "eventDescription": "One normalized, deduplicated FDA enforcement or NHTSA recall alert pushed to the dataset ($2.00 per 1,000). Alerts below your minimum severity are never charged.",
+    "eventPriceUsd": 0.002
+  }
+}

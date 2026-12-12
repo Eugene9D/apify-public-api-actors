@@ -1,0 +1,19 @@
+{
+  "actorSpecification": 1,
+  "name": "n8n-structured-output-healer",
+  "title": "LLM JSON Fixer + Schema Validator with n8n Code Node Generator",
+  "description": "Deterministically repair broken LLM JSON (markdown fences, trailing commas, single quotes, unquoted keys, Python literals, type drift, wrapper keys) against your JSON Schema, reject missing required fields instead of inventing them, and get a copy-paste n8n Code node plus 5 replay test fixtures. No LLM calls.",
+  "version": "1.0",
+  "buildTag": "latest",
+  "meta": {
+    "templateId": "python-empty"
+  },
+  "input": "./input_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
+  "dockerfile": "../Dockerfile",
+  "readme": "../README.md",
+  "minMemoryMbytes": 128,
+  "maxMemoryMbytes": 1024
+}

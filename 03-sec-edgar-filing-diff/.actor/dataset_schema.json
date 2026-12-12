@@ -1,0 +1,47 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "type": "object",
+    "properties": {
+      "cik": {"type": "string"},
+      "entity_name": {"type": "string"},
+      "tickers": {"type": "array"},
+      "sic_description": {"type": ["string", "null"]},
+      "metrics": {"type": "object"},
+      "restatements": {"type": "array"},
+      "restatement_count": {"type": "integer"},
+      "tracked_metric_restatement_count": {"type": "integer"},
+      "minor_revisions_below_tolerance": {"type": "integer"},
+      "recent_8k": {"type": "array"},
+      "amended_periodic_reports": {"type": "array"},
+      "signals": {"type": "array"},
+      "source_urls": {"type": "array"},
+      "as_of": {"type": "string"}
+    }
+  },
+  "views": {
+    "overview": {
+      "title": "Issuer diffs",
+      "transformation": {
+        "fields": ["entity_name", "tickers", "cik", "signals", "restatement_count", "tracked_metric_restatement_count", "metrics.revenue.latest.val", "metrics.revenue.latest.end", "metrics.cash.latest.val", "metrics.shares_outstanding.latest.val", "as_of"],
+        "flatten": ["metrics"]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "entity_name": {"label": "Issuer", "format": "text"},
+          "tickers": {"label": "Tickers", "format": "array"},
+          "cik": {"label": "CIK", "format": "text"},
+          "signals": {"label": "Signals", "format": "array"},
+          "restatement_count": {"label": "Restated values", "format": "number"},
+          "tracked_metric_restatement_count": {"label": "Headline restated", "format": "number"},
+          "metrics.revenue.latest.val": {"label": "Latest revenue", "format": "number"},
+          "metrics.revenue.latest.end": {"label": "Revenue period end", "format": "text"},
+          "metrics.cash.latest.val": {"label": "Cash", "format": "number"},
+          "metrics.shares_outstanding.latest.val": {"label": "Shares out", "format": "number"},
+          "as_of": {"label": "As of", "format": "text"}
+        }
+      }
+    }
+  }
+}

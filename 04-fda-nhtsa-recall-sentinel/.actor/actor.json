@@ -1,0 +1,19 @@
+{
+  "actorSpecification": 1,
+  "name": "fda-nhtsa-recall-sentinel",
+  "title": "FDA + NHTSA Recall Sentinel: openFDA Enforcement and Vehicle Recalls",
+  "description": "Official openFDA food, drug and device enforcement reports plus NHTSA vehicle recalls, normalized into deterministic alerts: Class I / II / III severity, firm, product, reason, lot, UPC and NDC codes, expiration dates, ISO dates and a ready-to-post Markdown digest.",
+  "version": "1.0",
+  "buildTag": "latest",
+  "meta": {
+    "templateId": "python-empty"
+  },
+  "input": "./input_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
+  "dockerfile": "../Dockerfile",
+  "readme": "../README.md",
+  "minMemoryMbytes": 256,
+  "maxMemoryMbytes": 2048
+}

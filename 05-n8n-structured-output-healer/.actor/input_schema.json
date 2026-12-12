@@ -1,0 +1,68 @@
+{
+  "title": "Structured Output Healer input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "schema": {
+      "title": "Target JSON Schema",
+      "type": "object",
+      "description": "The JSON Schema your LLM output must satisfy. OpenAI-style {\"name\", \"schema\"} / {\"json_schema\": {...}} envelopes are unwrapped automatically. Supports type, properties, required, additionalProperties, items, prefixItems, enum, const, min/max, lengths, pattern, format (date, date-time, email, uri, uuid), anyOf, oneOf, allOf, not and local $ref.",
+      "editor": "json",
+      "prefill": {
+        "type": "object",
+        "properties": {
+          "lead_name": {"type": "string", "minLength": 1},
+          "email": {"type": "string", "format": "email"},
+          "priority": {"type": "string", "enum": ["low", "medium", "high"]},
+          "is_qualified": {"type": "boolean"},
+          "company_size": {"type": "integer", "minimum": 1}
+        },
+        "required": ["lead_name", "email", "priority", "is_qualified"],
+        "additionalProperties": false
+      }
+    },
+    "outputs": {
+      "title": "LLM outputs to heal",
+      "type": "array",
+      "description": "Raw LLM output strings, or objects {\"id\": \"run-17\", \"text\": \"...\"}. One billable heal event per output.",
+      "editor": "json",
+      "prefill": [
+        {"id": "example-1", "text": "Sure! Here it is:\n```json\n{'lead_name': 'Grace Hopper', email: 'grace@example.com', 'priority': 'High', 'is_qualified': 'true', 'company_size': '42',}\n```"}
+      ]
+    },
+    "coerce_types": {
+      "title": "Coerce unambiguous type drift",
+      "type": "boolean",
+      "description": "\"42\" to 42 for integer fields, \"true\" to true for booleans, enum case fixes, stringified nested JSON. Never guesses ambiguous values.",
+      "default": true
+    },
+    "drop_unknown_properties": {
+      "title": "Drop unknown properties",
+      "type": "boolean",
+      "description": "When the schema sets additionalProperties: false, drop extra keys (logged) instead of rejecting.",
+      "default": true
+    },
+    "generate_n8n_pack": {
+      "title": "Generate n8n Code node + replay fixtures",
+      "type": "boolean",
+      "description": "Writes N8N_CODE_NODE.js and REPLAY_FIXTURES (5 deterministic test cases) to the key-value store. One billable pack event per run.",
+      "default": true
+    },
+    "n8n_input_field": {
+      "title": "n8n input field",
+      "type": "string",
+      "description": "Field of the incoming n8n item holding the LLM text (AI Agent node uses `output`).",
+      "default": "output",
+      "editor": "textfield"
+    },
+    "n8n_on_reject": {
+      "title": "n8n behavior on reject",
+      "type": "string",
+      "editor": "select",
+      "enum": ["route", "throw"],
+      "enumTitles": ["Emit heal_status for an IF node", "Throw (fail the item)"],
+      "default": "route"
+    }
+  },
+  "required": ["schema"]
+}

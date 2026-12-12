@@ -1,0 +1,89 @@
+{
+  "title": "Recall Sentinel input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "fda_categories": {
+      "title": "openFDA categories",
+      "type": "array",
+      "description": "Any of food, drug, device. Empty list skips openFDA (vehicle-only run).",
+      "editor": "stringList",
+      "prefill": ["food", "drug", "device"],
+      "default": ["food", "drug", "device"]
+    },
+    "days_back": {
+      "title": "Days back",
+      "type": "integer",
+      "description": "Window size ending today (ignored when date_from is set).",
+      "default": 30,
+      "minimum": 1,
+      "maximum": 3650,
+      "editor": "number"
+    },
+    "date_from": {
+      "title": "Date from (YYYY-MM-DD)",
+      "type": "string",
+      "editor": "textfield"
+    },
+    "date_to": {
+      "title": "Date to (YYYY-MM-DD)",
+      "type": "string",
+      "editor": "textfield"
+    },
+    "date_field": {
+      "title": "Date field",
+      "type": "string",
+      "editor": "select",
+      "enum": ["report_date", "recall_initiation_date", "center_classification_date"],
+      "enumTitles": ["FDA report date", "Recall initiation date", "Classification date"],
+      "default": "report_date"
+    },
+    "classifications": {
+      "title": "FDA classes",
+      "type": "array",
+      "description": "Filter to Class I, Class II and/or Class III (server-side). Empty keeps all.",
+      "editor": "stringList"
+    },
+    "keywords": {
+      "title": "Keywords (firm, product or reason)",
+      "type": "array",
+      "description": "Phrase match in product_description, recalling_firm or reason_for_recall (server-side), e.g. salmonella, listeria, insulin pump.",
+      "editor": "stringList"
+    },
+    "max_records_per_category": {
+      "title": "Max records per FDA category",
+      "type": "integer",
+      "default": 100,
+      "minimum": 1,
+      "maximum": 25000,
+      "editor": "number"
+    },
+    "vehicles": {
+      "title": "Vehicles (NHTSA)",
+      "type": "array",
+      "description": "[{\"make\": \"honda\", \"model\": \"accord\", \"model_year\": 2020}] returns all NHTSA recall campaigns for each vehicle.",
+      "editor": "json",
+      "prefill": [{"make": "honda", "model": "accord", "model_year": 2020}]
+    },
+    "apply_date_window_to_vehicles": {
+      "title": "Apply date window to vehicle recalls",
+      "type": "boolean",
+      "description": "Off (default) returns every recall for the vehicle, which is what owners and fleets need.",
+      "default": false
+    },
+    "min_severity": {
+      "title": "Minimum severity",
+      "type": "string",
+      "editor": "select",
+      "enum": ["CRITICAL", "HIGH", "MODERATE", "LOW", "UNCLASSIFIED"],
+      "default": "UNCLASSIFIED"
+    },
+    "openfda_api_key": {
+      "title": "openFDA API key (optional)",
+      "type": "string",
+      "description": "Free key from open.fda.gov raises the daily quota. Stored encrypted.",
+      "editor": "textfield",
+      "isSecret": true
+    }
+  }
+}

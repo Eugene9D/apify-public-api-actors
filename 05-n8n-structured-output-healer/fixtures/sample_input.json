@@ -1,0 +1,28 @@
+{
+  "schema": {
+    "type": "object",
+    "properties": {
+      "lead_name": {"type": "string", "minLength": 1},
+      "email": {"type": "string", "format": "email"},
+      "company_size": {"type": "integer", "minimum": 1},
+      "deal_value_usd": {"type": "number", "minimum": 0},
+      "priority": {"type": "string", "enum": ["low", "medium", "high"]},
+      "is_qualified": {"type": "boolean"},
+      "tags": {"type": "array", "items": {"type": "string"}},
+      "next_step": {"type": ["string", "null"]}
+    },
+    "required": ["lead_name", "email", "priority", "is_qualified"],
+    "additionalProperties": false
+  },
+  "outputs": [
+    {"id": "clean", "text": "{\"lead_name\": \"Ada Lovelace\", \"email\": \"ada@example.com\", \"company_size\": 120, \"deal_value_usd\": 4800.5, \"priority\": \"high\", \"is_qualified\": true, \"tags\": [\"saas\"], \"next_step\": null}"},
+    {"id": "fenced", "text": "Here you go:\n```json\n{\n  \"lead_name\": \"Grace Hopper\",\n  \"email\": \"grace@example.com\",\n  \"priority\": \"Medium\",\n  \"is_qualified\": \"true\",\n  \"company_size\": \"42\",\n  \"tags\": [\"navy\", \"cobol\",],\n}\n```"},
+    {"id": "python_dict", "text": "{'lead_name': 'Alan Turing', 'email': 'alan@example.com', priority: 'low', is_qualified: False, next_step: None, 'confidence': 0.93}"},
+    {"id": "wrapped", "text": "{\"result\": {\"lead_name\": \"Katherine Johnson\", \"email\": \"kj@example.com\", \"priority\": \"HIGH\", \"is_qualified\": \"false\", \"deal_value_usd\": \"12000\"}}"},
+    {"id": "missing_email", "text": "{\"lead_name\": \"Unknown\", \"priority\": \"high\", \"is_qualified\": true}"},
+    {"id": "truncated", "text": "{\"lead_name\": \"Linus\", \"email\": \"linus@exa"},
+    {"id": "bad_enum", "text": "{\"lead_name\": \"X\", \"email\": \"x@example.com\", \"priority\": \"urgent\", \"is_qualified\": true}"},
+    {"id": "nan", "text": "{\"lead_name\": \"Y\", \"email\": \"y@example.com\", \"priority\": \"low\", \"is_qualified\": true, \"deal_value_usd\": NaN}"}
+  ],
+  "n8n_input_field": "output"
+}

@@ -1,0 +1,55 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "type": "object",
+    "properties": {
+      "alert_id": {"type": "string"},
+      "source": {"type": "string"},
+      "agency": {"type": "string", "enum": ["FDA", "NHTSA"]},
+      "category": {"type": "string", "enum": ["food", "drug", "device", "vehicle"]},
+      "severity": {"type": "string", "enum": ["CRITICAL", "HIGH", "MODERATE", "LOW", "UNCLASSIFIED"]},
+      "severity_rank": {"type": "integer"},
+      "classification": {"type": ["string", "null"]},
+      "status": {"type": ["string", "null"]},
+      "firm": {"type": "string"},
+      "product": {"type": "string"},
+      "reason": {"type": "string"},
+      "lot_codes": {"type": "array"},
+      "upc_codes": {"type": "array"},
+      "ndc_codes": {"type": "array"},
+      "expiration_dates": {"type": "array"},
+      "distribution": {"type": "string"},
+      "recall_initiation_date": {"type": ["string", "null"]},
+      "report_date": {"type": ["string", "null"]},
+      "source_url": {"type": "string"},
+      "vehicle": {"type": ["object", "null"]},
+      "markdown": {"type": "string"}
+    }
+  },
+  "views": {
+    "overview": {
+      "title": "Recall alerts",
+      "transformation": {
+        "fields": ["severity", "classification", "category", "firm", "product", "reason", "lot_codes", "upc_codes", "ndc_codes", "report_date", "status", "alert_id", "source_url"]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "severity": {"label": "Severity", "format": "text"},
+          "classification": {"label": "Class", "format": "text"},
+          "category": {"label": "Category", "format": "text"},
+          "firm": {"label": "Firm", "format": "text"},
+          "product": {"label": "Product", "format": "text"},
+          "reason": {"label": "Reason", "format": "text"},
+          "lot_codes": {"label": "Lots", "format": "array"},
+          "upc_codes": {"label": "UPC", "format": "array"},
+          "ndc_codes": {"label": "NDC", "format": "array"},
+          "report_date": {"label": "Reported", "format": "date"},
+          "status": {"label": "Status", "format": "text"},
+          "alert_id": {"label": "ID", "format": "text"},
+          "source_url": {"label": "Source", "format": "link"}
+        }
+      }
+    }
+  }
+}
