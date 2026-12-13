@@ -1,0 +1,25 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "FDA & NHTSA Official Recall Alerts",
+  "description": "Normalized recall and safety enforcement records from openFDA and NHTSA public APIs plus a Markdown alert digest.",
+  "properties": {
+    "recalls": {
+      "type": "string",
+      "title": "Recall Alerts Dataset",
+      "description": "Structured FDA food/drug/device enforcement recalls and NHTSA vehicle/equipment safety recalls.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    },
+    "markdownDigest": {
+      "type": "string",
+      "title": "Markdown Alert Digest (ALERTS.md)",
+      "description": "Human- and Slack/email-ready Markdown summary of matched recalls.",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/ALERTS.md"
+    },
+    "summary": {
+      "type": "string",
+      "title": "Recall Scan Summary",
+      "description": "Counts by agency, classification severity, and query filters.",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/SUMMARY"
+    }
+  }
+}

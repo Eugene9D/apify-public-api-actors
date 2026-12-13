@@ -11,13 +11,36 @@
       "prefill": {
         "type": "object",
         "properties": {
-          "lead_name": {"type": "string", "minLength": 1},
-          "email": {"type": "string", "format": "email"},
-          "priority": {"type": "string", "enum": ["low", "medium", "high"]},
-          "is_qualified": {"type": "boolean"},
-          "company_size": {"type": "integer", "minimum": 1}
+          "lead_name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ]
+          },
+          "is_qualified": {
+            "type": "boolean"
+          },
+          "company_size": {
+            "type": "integer",
+            "minimum": 1
+          }
         },
-        "required": ["lead_name", "email", "priority", "is_qualified"],
+        "required": [
+          "lead_name",
+          "email",
+          "priority",
+          "is_qualified"
+        ],
         "additionalProperties": false
       }
     },
@@ -27,26 +50,32 @@
       "description": "Raw LLM output strings, or objects {\"id\": \"run-17\", \"text\": \"...\"}. One billable heal event per output.",
       "editor": "json",
       "prefill": [
-        {"id": "example-1", "text": "Sure! Here it is:\n```json\n{'lead_name': 'Grace Hopper', email: 'grace@example.com', 'priority': 'High', 'is_qualified': 'true', 'company_size': '42',}\n```"}
+        {
+          "id": "example-1",
+          "text": "Sure! Here it is:\n```json\n{'lead_name': 'Grace Hopper', email: 'grace@example.com', 'priority': 'High', 'is_qualified': 'true', 'company_size': '42',}\n```"
+        }
       ]
     },
     "coerce_types": {
       "title": "Coerce unambiguous type drift",
       "type": "boolean",
       "description": "\"42\" to 42 for integer fields, \"true\" to true for booleans, enum case fixes, stringified nested JSON. Never guesses ambiguous values.",
-      "default": true
+      "default": true,
+      "editor": "checkbox"
     },
     "drop_unknown_properties": {
       "title": "Drop unknown properties",
       "type": "boolean",
       "description": "When the schema sets additionalProperties: false, drop extra keys (logged) instead of rejecting.",
-      "default": true
+      "default": true,
+      "editor": "checkbox"
     },
     "generate_n8n_pack": {
       "title": "Generate n8n Code node + replay fixtures",
       "type": "boolean",
       "description": "Writes N8N_CODE_NODE.js and REPLAY_FIXTURES (5 deterministic test cases) to the key-value store. One billable pack event per run.",
-      "default": true
+      "default": true,
+      "editor": "checkbox"
     },
     "n8n_input_field": {
       "title": "n8n input field",
@@ -59,10 +88,19 @@
       "title": "n8n behavior on reject",
       "type": "string",
       "editor": "select",
-      "enum": ["route", "throw"],
-      "enumTitles": ["Emit heal_status for an IF node", "Throw (fail the item)"],
-      "default": "route"
+      "enum": [
+        "route",
+        "throw"
+      ],
+      "enumTitles": [
+        "Emit heal_status for an IF node",
+        "Throw (fail the item)"
+      ],
+      "default": "route",
+      "description": "Configure n8n on reject for this run."
     }
   },
-  "required": ["schema"]
+  "required": [
+    "schema"
+  ]
 }

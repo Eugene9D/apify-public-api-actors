@@ -8,7 +8,10 @@
       "type": "array",
       "description": "CIKs (320193, CIK0000320193) or tickers (AAPL, MSFT). One billable event per issuer successfully processed.",
       "editor": "stringList",
-      "prefill": ["AAPL", "CIK0000789019"]
+      "prefill": [
+        "AAPL",
+        "CIK0000789019"
+      ]
     },
     "lookback_years": {
       "title": "Restatement lookback (years)",
@@ -30,26 +33,31 @@
       "title": "Scan all XBRL concepts for restatements",
       "type": "boolean",
       "description": "On: every us-gaap / dei concept is scanned (tracked metrics are listed first). Off: only the tracked headline metrics.",
-      "default": true
+      "default": true,
+      "editor": "checkbox"
     },
     "max_restatements": {
       "title": "Max restatements listed per issuer",
       "type": "integer",
       "default": 50,
       "minimum": 1,
-      "editor": "number"
+      "editor": "number",
+      "description": "Configure max restatements for this run."
     },
     "include_filings": {
       "title": "Include 8-K and amendment signals",
       "type": "boolean",
-      "default": true
+      "default": true,
+      "description": "Configure include filings for this run.",
+      "editor": "checkbox"
     },
     "recent_filings_days": {
       "title": "Filing signal window (days)",
       "type": "integer",
       "default": 365,
       "minimum": 1,
-      "editor": "number"
+      "editor": "number",
+      "description": "Configure recent filings days for this run."
     },
     "as_of_date": {
       "title": "As-of date (YYYY-MM-DD)",
@@ -64,5 +72,7 @@
       "editor": "textfield"
     }
   },
-  "required": ["issuers"]
+  "required": [
+    "issuers"
+  ]
 }

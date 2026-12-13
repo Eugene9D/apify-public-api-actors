@@ -8,7 +8,11 @@
       "type": "array",
       "description": "Company job boards as `ats:slug` (greenhouse:stripe, lever:palantir, ashby:openai, workable:huggingface) or board URLs (https://boards.greenhouse.io/stripe, https://jobs.lever.co/palantir, https://jobs.ashbyhq.com/openai, https://apply.workable.com/huggingface).",
       "editor": "stringList",
-      "prefill": ["greenhouse:stripe", "ashby:openai", "lever:palantir"]
+      "prefill": [
+        "greenhouse:stripe",
+        "ashby:openai",
+        "lever:palantir"
+      ]
     },
     "title_keywords": {
       "title": "Title must contain any of",
@@ -19,7 +23,8 @@
     "exclude_title_keywords": {
       "title": "Exclude titles containing",
       "type": "array",
-      "editor": "stringList"
+      "editor": "stringList",
+      "description": "Configure exclude title keywords for this run."
     },
     "workplace_types": {
       "title": "Workplace types",
@@ -30,12 +35,15 @@
     "location_keywords": {
       "title": "Location contains any of",
       "type": "array",
-      "editor": "stringList"
+      "editor": "stringList",
+      "description": "Configure location keywords for this run."
     },
     "require_salary": {
       "title": "Only jobs with a disclosed salary",
       "type": "boolean",
-      "default": false
+      "default": false,
+      "description": "Configure require salary for this run.",
+      "editor": "checkbox"
     },
     "min_salary_usd": {
       "title": "Minimum salary (USD, annualized)",
@@ -48,7 +56,8 @@
       "title": "Posted within N days",
       "type": "integer",
       "minimum": 1,
-      "editor": "number"
+      "editor": "number",
+      "description": "Configure posted within days for this run."
     },
     "max_jobs_per_board": {
       "title": "Max jobs per board",
@@ -62,21 +71,33 @@
       "title": "Deduplicate by",
       "type": "string",
       "editor": "select",
-      "enum": ["title_location", "title", "none"],
-      "enumTitles": ["Company + title + location", "Company + title (merge locations)", "No dedupe"],
-      "default": "title_location"
+      "enum": [
+        "title_location",
+        "title",
+        "none"
+      ],
+      "enumTitles": [
+        "Company + title + location",
+        "Company + title (merge locations)",
+        "No dedupe"
+      ],
+      "default": "title_location",
+      "description": "Configure dedupe scope for this run."
     },
     "include_description": {
       "title": "Include plain-text description",
       "type": "boolean",
-      "default": false
+      "default": false,
+      "description": "Configure include description for this run.",
+      "editor": "checkbox"
     },
     "description_max_chars": {
       "title": "Description max characters",
       "type": "integer",
       "default": 4000,
       "minimum": 100,
-      "editor": "number"
+      "editor": "number",
+      "description": "Configure description max chars for this run."
     },
     "fx_rates_to_usd": {
       "title": "FX override (USD per unit)",
@@ -85,5 +106,7 @@
       "editor": "json"
     }
   },
-  "required": ["sources"]
+  "required": [
+    "sources"
+  ]
 }

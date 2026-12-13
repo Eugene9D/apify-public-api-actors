@@ -8,8 +8,16 @@
       "type": "array",
       "description": "Any of food, drug, device. Empty list skips openFDA (vehicle-only run).",
       "editor": "stringList",
-      "prefill": ["food", "drug", "device"],
-      "default": ["food", "drug", "device"]
+      "prefill": [
+        "food",
+        "drug",
+        "device"
+      ],
+      "default": [
+        "food",
+        "drug",
+        "device"
+      ]
     },
     "days_back": {
       "title": "Days back",
@@ -23,20 +31,31 @@
     "date_from": {
       "title": "Date from (YYYY-MM-DD)",
       "type": "string",
-      "editor": "textfield"
+      "editor": "textfield",
+      "description": "Configure date from for this run."
     },
     "date_to": {
       "title": "Date to (YYYY-MM-DD)",
       "type": "string",
-      "editor": "textfield"
+      "editor": "textfield",
+      "description": "Configure date to for this run."
     },
     "date_field": {
       "title": "Date field",
       "type": "string",
       "editor": "select",
-      "enum": ["report_date", "recall_initiation_date", "center_classification_date"],
-      "enumTitles": ["FDA report date", "Recall initiation date", "Classification date"],
-      "default": "report_date"
+      "enum": [
+        "report_date",
+        "recall_initiation_date",
+        "center_classification_date"
+      ],
+      "enumTitles": [
+        "FDA report date",
+        "Recall initiation date",
+        "Classification date"
+      ],
+      "default": "report_date",
+      "description": "Configure date field for this run."
     },
     "classifications": {
       "title": "FDA classes",
@@ -56,27 +75,42 @@
       "default": 100,
       "minimum": 1,
       "maximum": 25000,
-      "editor": "number"
+      "editor": "number",
+      "description": "Configure max records per category for this run."
     },
     "vehicles": {
       "title": "Vehicles (NHTSA)",
       "type": "array",
       "description": "[{\"make\": \"honda\", \"model\": \"accord\", \"model_year\": 2020}] returns all NHTSA recall campaigns for each vehicle.",
       "editor": "json",
-      "prefill": [{"make": "honda", "model": "accord", "model_year": 2020}]
+      "prefill": [
+        {
+          "make": "honda",
+          "model": "accord",
+          "model_year": 2020
+        }
+      ]
     },
     "apply_date_window_to_vehicles": {
       "title": "Apply date window to vehicle recalls",
       "type": "boolean",
       "description": "Off (default) returns every recall for the vehicle, which is what owners and fleets need.",
-      "default": false
+      "default": false,
+      "editor": "checkbox"
     },
     "min_severity": {
       "title": "Minimum severity",
       "type": "string",
       "editor": "select",
-      "enum": ["CRITICAL", "HIGH", "MODERATE", "LOW", "UNCLASSIFIED"],
-      "default": "UNCLASSIFIED"
+      "enum": [
+        "CRITICAL",
+        "HIGH",
+        "MODERATE",
+        "LOW",
+        "UNCLASSIFIED"
+      ],
+      "default": "UNCLASSIFIED",
+      "description": "Configure min severity for this run."
     },
     "openfda_api_key": {
       "title": "openFDA API key (optional)",

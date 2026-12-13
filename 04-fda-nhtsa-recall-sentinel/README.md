@@ -105,7 +105,7 @@ Add recall lookups to any MCP-capable assistant through the **Apify MCP server**
 {
   "mcpServers": {
     "apify": {
-      "url": "https://mcp.apify.com/?actors=__APIFY_USERNAME__/fda-nhtsa-recall-sentinel",
+      "url": "https://mcp.apify.com/?actors=playrockets/fda-nhtsa-recall-sentinel",
       "headers": {"Authorization": "Bearer YOUR_APIFY_TOKEN"}
     }
   }

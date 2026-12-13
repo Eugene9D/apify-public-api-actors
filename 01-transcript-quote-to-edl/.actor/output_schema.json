@@ -1,0 +1,31 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "Verified Quote Timecodes and NLE Edit Decision Lists",
+  "description": "Verified and abstained quote records in the default dataset plus CMX3600 EDL, CSV timeline, and run summary in the default key-value store.",
+  "properties": {
+    "verifiedQuotes": {
+      "type": "string",
+      "title": "Verified Quotes Dataset",
+      "description": "JSON records for every candidate quote with VERIFIED timecodes or ABSTAIN_UNVERIFIED flags.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    },
+    "cmx3600Edl": {
+      "type": "string",
+      "title": "CMX3600 EDL Timeline (EDL.edl)",
+      "description": "Frame-accurate CMX3600 edit decision list ready for Premiere Pro, DaVinci Resolve, and Avid.",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/EDL.edl"
+    },
+    "csvTimeline": {
+      "type": "string",
+      "title": "CSV Cut Sheet (EDL.csv)",
+      "description": "Spreadsheet-friendly CSV timeline export for CapCut, Descript, and producer review.",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/EDL.csv"
+    },
+    "summary": {
+      "type": "string",
+      "title": "Verification Summary JSON",
+      "description": "Aggregate counts of verified vs abstained quotes and total timeline duration.",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/SUMMARY"
+    }
+  }
+}

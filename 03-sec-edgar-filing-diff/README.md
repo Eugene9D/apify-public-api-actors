@@ -91,7 +91,7 @@ Give your finance agent a verified EDGAR tool through the **Apify MCP server**:
 {
   "mcpServers": {
     "apify": {
-      "url": "https://mcp.apify.com/?actors=__APIFY_USERNAME__/sec-edgar-filing-diff",
+      "url": "https://mcp.apify.com/?actors=playrockets/sec-edgar-filing-diff",
       "headers": {"Authorization": "Bearer YOUR_APIFY_TOKEN"}
     }
   }

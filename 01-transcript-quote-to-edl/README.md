@@ -110,7 +110,7 @@ This Actor is designed to be called by AI agents through the **Apify MCP server*
 {
   "mcpServers": {
     "apify": {
-      "url": "https://mcp.apify.com/?actors=__APIFY_USERNAME__/transcript-quote-to-edl",
+      "url": "https://mcp.apify.com/?actors=playrockets/transcript-quote-to-edl",
       "headers": {"Authorization": "Bearer YOUR_APIFY_TOKEN"}
     }
   }
@@ -119,7 +119,7 @@ This Actor is designed to be called by AI agents through the **Apify MCP server*
 
 Agent recipe: "Find the 5 best quotes in this transcript, then call transcript-quote-to-edl to verify them; only use quotes with verdict VERIFIED_EXACT, and re-pick from closest_source_text for PARAPHRASED ones." The strict verdict enum makes this a reliable guardrail against misquotes in agentic video pipelines.
 
-Also callable from n8n, Make, Zapier, the Apify API (`POST /v2/acts/__APIFY_USERNAME__~transcript-quote-to-edl/run-sync-get-dataset-items`) and the Python / JavaScript clients.
+Also callable from n8n, Make, Zapier, the Apify API (`POST /v2/acts/playrockets~transcript-quote-to-edl/run-sync-get-dataset-items`) and the Python / JavaScript clients.
 
 ## Run locally (free)
 

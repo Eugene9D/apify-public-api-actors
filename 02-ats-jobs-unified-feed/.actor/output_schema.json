@@ -1,0 +1,19 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "Normalized Multi-ATS Job Postings Feed",
+  "description": "Deduplicated, schema-normalized job postings across Greenhouse, Lever, and Ashby in the default dataset plus crawl summary in the key-value store.",
+  "properties": {
+    "jobs": {
+      "type": "string",
+      "title": "Normalized Jobs Dataset",
+      "description": "Unified job records with title, company, ATS provider, location, remote policy, compensation, and apply URL.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    },
+    "summary": {
+      "type": "string",
+      "title": "Crawl & Deduplication Summary",
+      "description": "Per-board fetch status, record counts, and deduplication telemetry.",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/SUMMARY"
+    }
+  }
+}

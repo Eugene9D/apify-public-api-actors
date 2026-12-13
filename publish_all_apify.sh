@@ -75,6 +75,14 @@ text = open(path, encoding="utf-8").read().replace("__APIFY_USERNAME__", user)
 open(path, "w", encoding="utf-8").write(text)
 PY
   python3 -m py_compile "$stage/src/main.py"
+  apify validate-schema "$stage/.actor/input_schema.json"
+  python3 - "$stage/.actor/output_schema.json" <<'PYOUT'
+import json, sys
+s = json.load(open(sys.argv[1], encoding="utf-8"))
+assert s.get("actorOutputSchemaVersion") == 1 and s.get("title") and isinstance(s.get("properties"), dict) and s["properties"], "invalid output_schema"
+for k, v in s["properties"].items():
+    assert v.get("type") == "string" and v.get("title") and "{{" in v.get("template", ""), f"invalid output prop {k}"
+PYOUT
 
   if [ "$DRY_RUN" = "1" ]; then
     echo "DRY_RUN: would run 'apify push ${APIFY_PUSH_FLAGS:-}' in $stage"

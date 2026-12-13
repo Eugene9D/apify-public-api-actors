@@ -1,0 +1,19 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "SEC EDGAR Filing Section Diffs",
+  "description": "Structured section-by-section 10-K, 10-Q, and 8-K filing diffs from official SEC EDGAR submissions in the default dataset plus issuer summary.",
+  "properties": {
+    "filingDiffs": {
+      "type": "string",
+      "title": "SEC Filing Diffs Dataset",
+      "description": "Issuer-level section diffs, accession metadata, change ratios, and added/removed risk language.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    },
+    "summary": {
+      "type": "string",
+      "title": "EDGAR Run Summary",
+      "description": "Processed CIKs/tickers, accession pairs compared, and aggregate diff metrics.",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/SUMMARY"
+    }
+  }
+}

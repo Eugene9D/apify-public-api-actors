@@ -22,7 +22,10 @@
       "description": "LLM-proposed quotes: strings, or objects {\"id\": \"hook\", \"text\": \"...\", \"near_seconds\": 120} where near_seconds optionally disambiguates repeated phrases.",
       "editor": "json",
       "prefill": [
-        {"id": "hook", "text": "The biggest mistake founders make is charging too little for too long."}
+        {
+          "id": "hook",
+          "text": "The biggest mistake founders make is charging too little for too long."
+        }
       ]
     },
     "min_words": {
@@ -38,15 +41,22 @@
       "type": "string",
       "description": "When a quote occurs more than once: abstain (ABSTAIN_AMBIGUOUS, default) or take the first occurrence.",
       "editor": "select",
-      "enum": ["abstain", "first"],
-      "enumTitles": ["Abstain (safe)", "Use first occurrence"],
+      "enum": [
+        "abstain",
+        "first"
+      ],
+      "enumTitles": [
+        "Abstain (safe)",
+        "Use first occurrence"
+      ],
       "default": "abstain"
     },
     "ignore_fillers": {
       "title": "Ignore filler words",
       "type": "boolean",
       "description": "Ignore um / uh / erm / hmm on both sides so cleaned-up LLM quotes still match verbatim speech.",
-      "default": true
+      "default": true,
+      "editor": "checkbox"
     },
     "fps": {
       "title": "Timeline frame rate (EDL)",
@@ -68,8 +78,11 @@
       "title": "EDL title",
       "type": "string",
       "default": "Verified Quotes",
-      "editor": "textfield"
+      "editor": "textfield",
+      "description": "Configure edl title for this run."
     }
   },
-  "required": ["quotes"]
+  "required": [
+    "quotes"
+  ]
 }

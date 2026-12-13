@@ -1,8 +1,8 @@
 {
   "actorSpecification": 1,
   "name": "sec-edgar-filing-diff",
-  "title": "SEC EDGAR Filing Diff: XBRL Deltas, Restatements and 8-K Signals",
-  "description": "Official SEC EDGAR XBRL company-facts and submissions API: latest vs prior-period revenue, net income, cash flow, cash, assets and share-count deltas, restated prior-period values (original vs latest filing), and 8-K Item 4.02 non-reliance, auditor change and amended 10-K/10-Q signals. Accepts CIKs or tickers.",
+  "title": "SEC EDGAR Filing Diff: XBRL Deltas & 8-K Signals",
+  "description": "Extracts official SEC EDGAR XBRL financial period-over-period deltas, prior-period restatements, and 8-K Item filing alerts for caller-supplied tickers or CIKs via data.sec.gov with zero scraping.",
   "version": "1.0",
   "buildTag": "latest",
   "meta": {
@@ -15,5 +15,6 @@
   "dockerfile": "../Dockerfile",
   "readme": "../README.md",
   "minMemoryMbytes": 512,
-  "maxMemoryMbytes": 4096
+  "maxMemoryMbytes": 4096,
+  "output": "./output_schema.json"
 }

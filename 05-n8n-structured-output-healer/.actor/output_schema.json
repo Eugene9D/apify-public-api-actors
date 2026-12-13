@@ -1,0 +1,31 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "Healed Structured JSON & n8n Replay Pack",
+  "description": "Deterministic JSON Schema-validated repairs for malformed LLM outputs plus a drop-in n8n Code Node snippet and regression replay fixtures.",
+  "properties": {
+    "healedPayloads": {
+      "type": "string",
+      "title": "Healed Records Dataset",
+      "description": "Per-payload repair result, JSON Schema validation verdict, applied coercions, and healed object.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    },
+    "n8nCodeNode": {
+      "type": "string",
+      "title": "Drop-In n8n Code Node (N8N_CODE_NODE.js)",
+      "description": "Copy-paste JavaScript Code Node snippet for n8n workflows.",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/N8N_CODE_NODE.js"
+    },
+    "replayFixtures": {
+      "type": "string",
+      "title": "Regression Replay Fixtures",
+      "description": "Deterministic before/after JSON fixtures for CI schema regression tests.",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/REPLAY_FIXTURES"
+    },
+    "summary": {
+      "type": "string",
+      "title": "Schema Healing Summary",
+      "description": "Pass/heal/fail counts and coercion breakdown.",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/SUMMARY"
+    }
+  }
+}
