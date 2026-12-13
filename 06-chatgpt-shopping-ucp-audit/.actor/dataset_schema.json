@@ -1,0 +1,89 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "type": "object",
+    "properties": {
+      "domain": {"type": "string"},
+      "readiness_score": {"type": "integer"},
+      "grade": {"type": "string", "enum": ["A", "B", "C", "D", "F"]},
+      "crawler_access": {"type": "integer"},
+      "openai_9field_gtin": {"type": "integer"},
+      "non_js_variant_parity": {"type": "integer"},
+      "ucp_protocol": {"type": "integer"},
+      "defect_count": {"type": "integer"},
+      "critical_defects": {"type": "integer"},
+      "top_defect": {"type": "string"},
+      "defect_codes": {"type": "array"},
+      "oai_searchbot": {"type": "string"},
+      "chatgpt_user": {"type": "string"},
+      "perplexitybot": {"type": "string"},
+      "googlebot": {"type": "string"},
+      "gptbot": {"type": "string"},
+      "google_extended": {"type": "string"},
+      "gtin_valid": {"type": "integer"},
+      "gtin_invalid": {"type": "integer"},
+      "gtin_missing": {"type": "integer"},
+      "sampled_variant_count": {"type": "integer"},
+      "variant_parity_status": {"type": "string"},
+      "ucp_manifest_status": {"type": "string"},
+      "ucp_checkout_risk": {"type": "string", "enum": ["LOW", "MEDIUM", "HIGH"]},
+      "acp_status": {"type": "string"},
+      "platform": {"type": "string"},
+      "summary": {"type": "string"},
+      "blocking_defects": {"type": "array"},
+      "sampled_variants": {"type": "array"},
+      "crawler_matrix": {"type": "array"},
+      "non_js": {"type": "object"},
+      "ucp": {"type": "object"},
+      "requests": {"type": "array"},
+      "base_url": {"type": "string"},
+      "engine_version": {"type": "string"},
+      "audited_at": {"type": "string"}
+    }
+  },
+  "views": {
+    "overview": {
+      "title": "Readiness scores",
+      "transformation": {
+        "fields": ["domain", "readiness_score", "grade", "crawler_access", "openai_9field_gtin", "non_js_variant_parity", "ucp_protocol", "critical_defects", "top_defect", "oai_searchbot", "gptbot", "ucp_manifest_status", "ucp_checkout_risk"]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "domain": {"label": "Domain", "format": "text"},
+          "readiness_score": {"label": "Score /100", "format": "number"},
+          "grade": {"label": "Grade", "format": "text"},
+          "crawler_access": {"label": "Crawlers /25", "format": "number"},
+          "openai_9field_gtin": {"label": "OpenAI + GTIN /35", "format": "number"},
+          "non_js_variant_parity": {"label": "Non-JS parity /25", "format": "number"},
+          "ucp_protocol": {"label": "UCP /15", "format": "number"},
+          "critical_defects": {"label": "Critical", "format": "number"},
+          "top_defect": {"label": "Fix first", "format": "text"},
+          "oai_searchbot": {"label": "OAI-SearchBot", "format": "text"},
+          "gptbot": {"label": "GPTBot", "format": "text"},
+          "ucp_manifest_status": {"label": "UCP manifest", "format": "text"},
+          "ucp_checkout_risk": {"label": "UCP checkout risk", "format": "text"}
+        }
+      }
+    },
+    "defects": {
+      "title": "Defects and fixes",
+      "transformation": {
+        "fields": ["domain", "readiness_score", "defect_codes", "blocking_defects", "variant_parity_status", "gtin_valid", "gtin_invalid", "gtin_missing"]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "domain": {"label": "Domain", "format": "text"},
+          "readiness_score": {"label": "Score", "format": "number"},
+          "defect_codes": {"label": "Defect codes", "format": "array"},
+          "blocking_defects": {"label": "Evidence and fixes", "format": "array"},
+          "variant_parity_status": {"label": "?variant= parity", "format": "text"},
+          "gtin_valid": {"label": "Valid GTIN", "format": "number"},
+          "gtin_invalid": {"label": "Invalid GTIN", "format": "number"},
+          "gtin_missing": {"label": "Missing GTIN", "format": "number"}
+        }
+      }
+    }
+  }
+}

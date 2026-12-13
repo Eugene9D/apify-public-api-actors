@@ -1,0 +1,7 @@
+{
+  "storefront_b2a_readiness_audit": {
+    "eventTitle": "Storefront B2A readiness audit",
+    "eventDescription": "One storefront domain audited for ChatGPT Shopping and Google UCP readiness: crawler access, OpenAI 9-field + GS1 GTIN, non-JS variant parity and UCP manifest, with a 0-100 score. Unreachable or invalid domains are never charged.",
+    "eventPriceUsd": 0.05
+  }
+}

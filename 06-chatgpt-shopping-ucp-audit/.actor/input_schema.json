@@ -1,0 +1,38 @@
+{
+  "title": "ChatGPT Shopping & Google UCP Readiness Auditor input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "domains": {
+      "title": "Storefront domains",
+      "type": "array",
+      "description": "Public storefront domains or URLs to audit (allbirds.com, https://www.gymshark.com, shop.example-brand.com). Up to 25 per run. Private, loopback, link-local, .local and .internal hosts are refused. One billable audit event per successfully audited domain.",
+      "editor": "stringList",
+      "prefill": [
+        "gymshark.com",
+        "allbirds.com"
+      ],
+      "minItems": 1,
+      "maxItems": 25
+    },
+    "maxProductsPerDomain": {
+      "title": "Products audited per domain",
+      "type": "integer",
+      "description": "Products read from /products.json for the OpenAI 9-field and GS1 GTIN audit (2 variants each). Raw product pages fetched without JavaScript are capped at 5 per domain, including the secondary ?variant= URL.",
+      "default": 3,
+      "minimum": 1,
+      "maximum": 10,
+      "editor": "number"
+    },
+    "checkVariantParity": {
+      "title": "Test secondary ?variant= parity",
+      "type": "boolean",
+      "description": "Re-read one secondary ?variant= URL as raw HTML and check whether its JSON-LD Offer follows that variant's price and availability or stays frozen on the default variant.",
+      "default": true,
+      "editor": "checkbox"
+    }
+  },
+  "required": [
+    "domains"
+  ]
+}

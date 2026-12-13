@@ -1221,7 +1221,7 @@ def _fleet_copy(tmp_path) -> str:
 def test_validate_ppe_passes_on_fleet():
     r = subprocess.run([sys.executable, VALIDATOR, "--root", ROOT], capture_output=True, text=True)
     assert r.returncode == 0, r.stderr
-    assert "6 events" in r.stdout and all(ev in r.stdout for _, evs in ACTORS.values() for ev in evs)
+    assert "7 events" in r.stdout and all(ev in r.stdout for _, evs in ACTORS.values() for ev in evs)  # 06 adds 1
 
 
 def _set_ppe(root, actor, mutate):

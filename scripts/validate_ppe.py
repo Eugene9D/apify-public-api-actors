@@ -1,4 +1,4 @@
-"""Pre-push gate: validate all 6 Pay-Per-Event definitions across the fleet before any deploy.
+"""Pre-push gate: validate all 7 Pay-Per-Event definitions across the 6-Actor fleet before any deploy.
 
     python3 scripts/validate_ppe.py [--root FLEET_DIR]
 
@@ -22,8 +22,9 @@ EXPECTED_EVENTS = {
     "03-sec-edgar-filing-diff": ("issuer_filing_diff",),
     "04-fda-nhtsa-recall-sentinel": ("recall_safety_alert",),
     "05-n8n-structured-output-healer": ("structured_output_heal", "n8n_replay_pack"),
+    "06-chatgpt-shopping-ucp-audit": ("storefront_b2a_readiness_audit",),
 }
-EXPECTED_TOTAL = 6
+EXPECTED_TOTAL = 7
 MAX_SANE_PRICE_USD = 100.0
 BANNED_DASHES = (chr(0x2014), chr(0x2013))
 

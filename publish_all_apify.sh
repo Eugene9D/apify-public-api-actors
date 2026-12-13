@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Publish all 5 Pay-Per-Event Actors to Apify in one command.
+# Publish all 6 Pay-Per-Event Actors to Apify in one command.
 #
-#   ./publish_all_apify.sh                       # test gate, then push all 5
+#   ./publish_all_apify.sh                       # test gate, then push all 6
 #   ./publish_all_apify.sh 02-ats-jobs-unified-feed   # push a subset
 #   DRY_RUN=1 ./publish_all_apify.sh             # stage builds + print plan, no push
 #   SKIP_TESTS=1 ./publish_all_apify.sh          # skip the pytest gate (not recommended)
@@ -21,6 +21,7 @@ ALL_ACTORS=(
   03-sec-edgar-filing-diff
   04-fda-nhtsa-recall-sentinel
   05-n8n-structured-output-healer
+  06-chatgpt-shopping-ucp-audit
 )
 if [ "$#" -gt 0 ]; then ACTORS=("$@"); else ACTORS=("${ALL_ACTORS[@]}"); fi
 
@@ -33,7 +34,7 @@ for a in "${ACTORS[@]}"; do
 done
 
 # ---- 0. PPE config gate (fail fast, before tests, auth or any push) --------------------
-# Validates all 6 Pay-Per-Event definitions across the whole fleet, even for a subset push.
+# Validates all 7 Pay-Per-Event definitions across the whole fleet, even for a subset push.
 log "Validating Pay-Per-Event definitions"
 python3 "$FLEET_DIR/scripts/validate_ppe.py" --root "$FLEET_DIR" || die "PPE validation failed; fix .actor/pay_per_event.json before deploying"
 
@@ -75,7 +76,24 @@ text = open(path, encoding="utf-8").read().replace("__APIFY_USERNAME__", user)
 open(path, "w", encoding="utf-8").write(text)
 PY
   python3 -m py_compile "$stage/src/main.py"
-  apify validate-schema "$stage/.actor/input_schema.json"
+  if command -v apify >/dev/null 2>&1; then
+    apify validate-schema "$stage/.actor/input_schema.json"
+  elif [ "$DRY_RUN" = "1" ]; then
+    # DRY_RUN without the Apify CLI: structural check only (a real push always requires the CLI, see step 2).
+    echo "DRY_RUN: apify CLI not installed; structural input_schema check only"
+    python3 - "$stage/.actor/input_schema.json" <<'PYIN'
+import json, sys
+s = json.load(open(sys.argv[1], encoding="utf-8"))
+assert s.get("schemaVersion") == 1 and s.get("type") == "object" and s.get("title"), "invalid input_schema header"
+assert isinstance(s.get("properties"), dict) and s["properties"], "input_schema has no properties"
+for k, p in s["properties"].items():
+    assert p.get("title") and p.get("type") and p.get("description"), f"invalid input prop {k}"
+for r in s.get("required", []):
+    assert r in s["properties"], f"required field {r} is not a property"
+PYIN
+  else
+    die "Apify CLI not found. Install: npm install -g apify-cli"
+  fi
   python3 - "$stage/.actor/output_schema.json" <<'PYOUT'
 import json, sys
 s = json.load(open(sys.argv[1], encoding="utf-8"))

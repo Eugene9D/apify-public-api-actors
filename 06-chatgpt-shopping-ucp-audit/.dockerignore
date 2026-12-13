@@ -1,0 +1,7 @@
+.git
+.venv
+__pycache__
+*.pyc
+storage
+apify_storage
+node_modules

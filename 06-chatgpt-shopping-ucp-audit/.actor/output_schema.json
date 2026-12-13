@@ -1,0 +1,19 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "ChatGPT Shopping & Google UCP Storefront Readiness Audits",
+  "description": "One deterministic B2A readiness audit per storefront: 0-100 score, 4 sub-scores, blocking defects with evidence and fixes, sampled variants, crawler matrix and UCP status.",
+  "properties": {
+    "audits": {
+      "type": "string",
+      "title": "Storefront Readiness Audits Dataset",
+      "description": "Per-domain readiness_score, crawler_access, openai_9field_gtin, non_js_variant_parity and ucp_protocol sub-scores, blocking_defects, sampled_variants and crawler_matrix.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    },
+    "summary": {
+      "type": "string",
+      "title": "Run Summary",
+      "description": "Audited, rejected and unreachable domains, average readiness score and billable event count.",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/SUMMARY"
+    }
+  }
+}

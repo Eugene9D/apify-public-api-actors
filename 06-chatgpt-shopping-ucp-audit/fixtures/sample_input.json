@@ -1,0 +1,5 @@
+{
+  "domains": ["gymshark.com", "allbirds.com"],
+  "maxProductsPerDomain": 3,
+  "checkVariantParity": true
+}

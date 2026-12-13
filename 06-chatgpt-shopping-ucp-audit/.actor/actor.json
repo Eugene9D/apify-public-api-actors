@@ -1,0 +1,20 @@
+{
+  "actorSpecification": 1,
+  "name": "chatgpt-shopping-ucp-audit",
+  "title": "ChatGPT Shopping & Google UCP Storefront Readiness Auditor",
+  "description": "Deterministic B2A storefront readiness auditor for OpenAI ChatGPT Shopping (9-field spec + GS1 GTIN check digits), OAI-SearchBot vs GPTBot crawler rules, non-JS SSR variant price parity, and Google/Shopify UCP (/.well-known/ucp) checkout eligibility. Zero LLM tokens.",
+  "version": "1.0",
+  "buildTag": "latest",
+  "meta": {
+    "templateId": "python-empty"
+  },
+  "input": "./input_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
+  "dockerfile": "../Dockerfile",
+  "readme": "../README.md",
+  "minMemoryMbytes": 128,
+  "maxMemoryMbytes": 1024,
+  "output": "./output_schema.json"
+}
