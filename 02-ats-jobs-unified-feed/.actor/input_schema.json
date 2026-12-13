@@ -65,7 +65,8 @@
       "description": "0 means no limit. Each emitted record is one billable event.",
       "default": 0,
       "minimum": 0,
-      "editor": "number"
+      "editor": "number",
+      "prefill": 3
     },
     "dedupe_scope": {
       "title": "Deduplicate by",

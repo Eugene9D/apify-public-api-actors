@@ -1,18 +1,18 @@
 {
   "actorOutputSchemaVersion": 1,
-  "title": "SEC EDGAR Filing Section Diffs",
-  "description": "Structured section-by-section 10-K, 10-Q, and 8-K filing diffs from official SEC EDGAR submissions in the default dataset plus issuer summary.",
+  "title": "SEC EDGAR XBRL Deltas, Restatements & 8-K Signals",
+  "description": "Official SEC EDGAR XBRL financial period-over-period concept deltas, prior-period restatements, and 8-K Item filing alerts.",
   "properties": {
-    "filingDiffs": {
+    "xbrlAndFilingSignals": {
       "type": "string",
-      "title": "SEC Filing Diffs Dataset",
-      "description": "Issuer-level section diffs, accession metadata, change ratios, and added/removed risk language.",
+      "title": "XBRL Deltas, Restatements & 8-K Signals Dataset",
+      "description": "Structured per-issuer XBRL financial metric deltas, restatement flags, and recent 8-K Item alerts from data.sec.gov.",
       "template": "{{links.apiDefaultDatasetUrl}}/items"
     },
     "summary": {
       "type": "string",
       "title": "EDGAR Run Summary",
-      "description": "Processed CIKs/tickers, accession pairs compared, and aggregate diff metrics.",
+      "description": "Processed tickers/CIKs, concept delta counts, restatement counts, and 8-K alert summary.",
       "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/SUMMARY"
     }
   }

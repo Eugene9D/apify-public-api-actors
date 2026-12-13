@@ -112,7 +112,7 @@ Expose this Actor as a tool to Claude, ChatGPT-compatible MCP clients, Cursor or
 {
   "mcpServers": {
     "apify": {
-      "url": "https://mcp.apify.com/?actors=playrockets/ats-jobs-unified-feed",
+      "url": "https://mcp.apify.com?tools=playrockets/ats-jobs-unified-feed",
       "headers": {"Authorization": "Bearer YOUR_APIFY_TOKEN"}
     }
   }

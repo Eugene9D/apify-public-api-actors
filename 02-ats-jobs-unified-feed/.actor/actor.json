@@ -1,7 +1,7 @@
 {
   "actorSpecification": 1,
   "name": "ats-jobs-unified-feed",
-  "title": "ATS Jobs Unified Feed: Greenhouse, Lever, Ashby, Workable API",
+  "title": "Greenhouse, Lever & Ashby Jobs Scraper with Salary",
   "description": "Normalize job postings from the official public Greenhouse, Lever, Ashby and Workable job-board JSON APIs into one deduplicated, agent-ready feed with salary min/max in USD, currency, pay interval and remote / hybrid / onsite workplace type. No HTML scraping, no logins.",
   "version": "1.0",
   "buildTag": "latest",

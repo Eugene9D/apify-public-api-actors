@@ -110,7 +110,7 @@ This Actor is designed to be called by AI agents through the **Apify MCP server*
 {
   "mcpServers": {
     "apify": {
-      "url": "https://mcp.apify.com/?actors=playrockets/transcript-quote-to-edl",
+      "url": "https://mcp.apify.com?tools=playrockets/transcript-quote-to-edl",
       "headers": {"Authorization": "Bearer YOUR_APIFY_TOKEN"}
     }
   }

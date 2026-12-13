@@ -101,7 +101,7 @@ Let any MCP-capable agent self-check its structured output through the **Apify M
 {
   "mcpServers": {
     "apify": {
-      "url": "https://mcp.apify.com/?actors=playrockets/n8n-structured-output-healer",
+      "url": "https://mcp.apify.com?tools=playrockets/n8n-structured-output-healer",
       "headers": {"Authorization": "Bearer YOUR_APIFY_TOKEN"}
     }
   }

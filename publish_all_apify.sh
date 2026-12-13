@@ -105,4 +105,4 @@ for ev, spec in json.load(open(f"{d}/.actor/pay_per_event.json")).items():
     print(f"  {name:32s} {ev:30s} ${spec['eventPriceUsd']:<8} {spec['eventTitle']}")
 PY
 done
-log "Done. Store URLs: https://apify.com/$USERNAME/<actor-name>  MCP: https://mcp.apify.com/?actors=$USERNAME/<actor-name>"
+log "Done. Store URLs: https://apify.com/$USERNAME/<actor-name>  MCP: https://mcp.apify.com?tools=$USERNAME/<actor-name>"

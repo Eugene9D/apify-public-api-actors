@@ -25,6 +25,10 @@
         {
           "id": "hook",
           "text": "The biggest mistake founders make is charging too little for too long."
+        },
+        {
+          "id": "hallucinated-claim",
+          "text": "Founders should always raise venture capital before setting prices."
         }
       ]
     },
